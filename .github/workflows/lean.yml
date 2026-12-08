@@ -1,0 +1,29 @@
+name: Lean specification
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: formal
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Lean from the project toolchain file
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y elan
+          lean --version
+      - name: Verify rules, source references and runtime comparisons
+        run: |
+          lake build
+          python check_sources.py
+          python compare_runtime.py
+          python check_mutations.py

@@ -136,6 +136,7 @@ use above does not. There are no runtime third-party dependencies.
 - `babalon/agent.py`: proposal-only policy interface and finite orchestration.
 - `babalon/improvement.py`: bounded parameter search, promotion and rollback.
 - `tests/`: normal, failure, replay, restart, concurrency and mutation tests.
+- [Lean specification](formal/README.md): checked rules for the host, policy comparison, evidence access and remedy review.
 - `docs/DESIGN.md`: architecture and extension boundaries.
 - `docs/CLAIMS_AND_LIMITS.md`: exactly what has and has not been established.
 - `docs/REPOSITORY_LESSONS.md`: conceptual links to existing work.
