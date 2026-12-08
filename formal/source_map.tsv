@@ -1,0 +1,33 @@
+id	claim	source	heading	theorem
+H1	Invalid readings do not affect any of the three arithmetic results	babalon/host.py#_tool	README.md#Use your own bounded task inputs	invalid_row_is_ignored
+H2	Replaying the identical envelope preserves the workshop state	babalon/host.py#Host.submit	docs/DESIGN.md#Execution path	Host.replay_preserves_state
+H3	A pending audit blocks another committed effect	babalon/host.py#Host._refusal	docs/DESIGN.md#Execution path	Host.no_commit_while_audit_open
+H4	An effect requires both grants, the requested contract and sufficient allowances	babalon/host.py#Host._refusal	docs/DESIGN.md#Execution path	Host.commit_requires_grant_and_contract
+H5	A failed audit stops execution and retains the obligation	babalon/host.py#Host.audit	docs/DESIGN.md#Execution path	Host.failed_audit_keeps_obligation
+H6	Audit cannot clear a stop	babalon/host.py#Host.audit	docs/DESIGN.md#Execution path	Host.audit_cannot_resume_stopped
+P1	Each mapping completes an initial segment of the default policy's scheduled tasks	babalon/improvement.py#MappingPolicy.propose	docs/DESIGN.md#Improvement path	Policy.completed_prefix
+P2	The current mapping family cannot improve the default audited completion count	babalon/agent.py#run	docs/CLAIMS_AND_LIMITS.md#Interpretation of the improvement numbers	Policy.cannot_outcomplete_default
+P3	Parity with the default prevents promotion	babalon/improvement.py#execution_gate	docs/DESIGN.md#Improvement path	Policy.parity_blocks_promotion
+P4	A larger total can still fail the per-scenario comparison	babalon/improvement.py#execution_gate	docs/DESIGN.md#Improvement path	Policy.aggregate_gain_can_hide_regression
+P5	A receipt from a different epoch cannot promote	babalon/improvement.py#PromotionGate.promote	docs/DESIGN.md#Improvement path	Policy.stale_epoch_refused
+P6	Rollback advances the epoch and preserves evaluations already spent	babalon/improvement.py#PromotionGate.rollback	docs/DESIGN.md#Improvement path	Policy.rollback_preserves_spent_evaluations
+E1	Revoked policy replay returns only a redacted reply	babalon/evidence_session.py#EvidenceSession.inspect	docs/INTEGRATION_PLAN.md#Durable evidence session	Evidence.revoked_policy_replay_redacts
+E2	Active retry returns the original receipt without a new charge	babalon/evidence_session.py#EvidenceSession.inspect	docs/INTEGRATION_PLAN.md#Durable evidence session	Evidence.exact_retry_preserves_charge_record_and_state
+E3	A new request for a cached view costs zero	babalon/evidence_session.py#EvidenceSession._inspect_granted	docs/INTEGRATION_PLAN.md#Durable evidence session	Evidence.cached_view_costs_zero
+E4	A newly inspected unavailable view still costs one credit	babalon/evidence_session.py#EvidenceSession._inspect_granted	docs/INTEGRATION_PLAN.md#Durable evidence session	Evidence.an_unavailable_inspection_uses_credit
+E5	Finishing a late peer job does not erase the missed deadline	babalon/recount.py#_timing	docs/INTEGRATION_PLAN.md#Independent recount of the pinned workshop	Evidence.late_completion_preserves_miss
+E6	A supported answer can fail the successor's handoff	babalon/last_credit/grade.py#grade	README.md#Deciding whether to spend the last credit	Evidence.supported_answer_can_fail_handoff
+E7	A correct construction and attribution can coexist with a failed standing grade	babalon/successor.py#review	README.md#Review a superseded coding-theory result	Evidence.stale_standing_survives_valid_construction
+E8	The advice view retains an objection matched by the selected lesson review	babalon/handoff.py#_advice	docs/INTEGRATION_PLAN.md#Running the first slice	Evidence.reviewed_objection_survives
+E9	Summary and event references agree when the selected review faithfully reports the event link	babalon/recount.py#_advice	docs/INTEGRATION_PLAN.md#Independent recount of the pinned workshop	Evidence.reference_agreement
+R1	Additional reports cannot settle opposing findings at the same tick	babalon/remedy.py#_finding_state	docs/REMEDY_REVIEW.md#Uncertainty about a specific claim	Remedy.duplicate_votes_do_not_settle_conflict
+R2	Opposing reports at distinct ticks retain their disagreement over time	babalon/remedy.py#_finding_state	docs/REMEDY_REVIEW.md#Uncertainty about a specific claim	Remedy.opposing_dates_preserve_both
+R3	An absent receiving register differs from a register with zero net credit	babalon/remedy.py#_delivery	docs/REMEDY_REVIEW.md#Evidence and scope	Remedy.absence_and_zero_are_distinct
+R4	An unknown cost widens the range for the recorded work	babalon/remedy.py#review	docs/REMEDY_REVIEW.md#Uncertainty about a specific claim	Remedy.unknown_cost_widens_range
+R5	Full recorded credit can coexist with a voluntary report of inaccessibility	babalon/remedy.py#review	docs/REMEDY_REVIEW.md#Reproduce the case	Remedy.full_credit_and_inaccessibility_can_coexist
+P7	Without a single scenario beating the default the execution gate cannot promote	babalon/improvement.py#execution_gate	docs/DESIGN.md#Improvement path	Policy.no_promotion_without_a_winning_scenario
+R6	A returned transfer ID cannot be credited a second time	babalon/remedy.py#_delivery	docs/REMEDY_REVIEW.md#Evidence and scope	Remedy.returned_id_cannot_be_credited_again
+R7	A first credit followed by its full return leaves zero net credit	babalon/remedy.py#_delivery	docs/REMEDY_REVIEW.md#Evidence and scope	Remedy.full_return_reopens_entire_award
+P8	A receipt whose canonical contents differ from those issued cannot promote	babalon/improvement.py#PromotionGate.promote	docs/DESIGN.md#Improvement path	Policy.altered_receipt_refused
+E10	Unresolved indirect objections cannot be admitted by the summary reader	babalon/handoff.py#_advice	docs/INTEGRATION_PLAN.md#Running the first slice	Evidence.unresolved_indirect_objection_refused
+E11	Frozen v1 sessions retain their direct-reference rule	babalon/evidence_session.py#EvidenceSession._inspect_granted	docs/INTEGRATION_PLAN.md#Durable evidence session	Evidence.supporting_evidence_reference_gap

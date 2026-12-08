@@ -1,3 +1,4 @@
+from copy import deepcopy
 import json
 from pathlib import Path
 import subprocess
@@ -38,6 +39,71 @@ class HandoffTests(unittest.TestCase):
         self.assertNotIn("withheld", json.dumps(report))
         for result in report["results"].values():
             self.assertEqual(result["source_sha256"], report["source"]["sha256"])
+
+    def add_review(self):
+        advice = self.data["inherited_advice"]
+        indirect = {"id": "reply-b", "actor": "neighbor", "account": "The inspection cost us time.",
+                    "reference": "observe-5"}
+        advice["counterstories"].append(indirect)
+        advice["unaddressed_counterstories"].insert(0, indirect["id"])
+        self.data["lesson_reviews"] = {"lesson-a": deepcopy(advice)}
+
+    def test_scoped_indirect_and_direct_objections_survive(self):
+        self.add_review()
+        self.path.write_text(json.dumps(self.data))
+        report = handoff(self.path, ["timing", "advice"], 2)
+        self.assertEqual(report["status"], "COMPLETE")
+        self.assertEqual(report["event_status"], "UNCHECKED")
+        advice = report["results"]["advice"]
+        self.assertEqual(advice["review_pointer"], "/lesson_reviews/lesson-a")
+        indirect, direct = advice["facts"]["open_objections"]
+        self.assertEqual(indirect, self.data["inherited_advice"]["counterstories"][1])
+        self.assertEqual(direct["id"], "reply-a")
+        self.assertNotIn("reference", direct)
+        self.assertNotIn("withheld", json.dumps(report))
+        restricted = handoff(self.path, ["timing"], 1)
+        self.assertNotIn("reply-b", json.dumps(restricted))
+        self.assertNotIn("lesson_reviews", json.dumps(restricted))
+
+    def test_indirect_link_requires_consistent_selected_review(self):
+        self.add_review()
+        for mode in ("missing", "other-lesson", "id", "reference", "actor", "account",
+                     "open-state", "duplicate-id", "duplicate-open", "unresolved-open", "oversize"):
+            with self.subTest(mode=mode):
+                data = deepcopy(self.data)
+                reviews = data["lesson_reviews"]
+                review = reviews["lesson-a"]
+                if mode == "missing":
+                    del data["lesson_reviews"]
+                elif mode == "other-lesson":
+                    reviews["lesson-b"] = reviews.pop("lesson-a")
+                elif mode == "open-state":
+                    review["unaddressed_counterstories"].remove("reply-b")
+                elif mode == "duplicate-id":
+                    review["counterstories"].append(review["counterstories"][1])
+                elif mode == "duplicate-open":
+                    review["unaddressed_counterstories"].append("reply-b")
+                elif mode == "unresolved-open":
+                    review["unaddressed_counterstories"].append("absent")
+                elif mode == "oversize":
+                    review["counterstories"] *= 33
+                else:
+                    review["counterstories"][1][mode] = "wrong"
+                    if mode == "id":
+                        review["unaddressed_counterstories"][0] = "wrong"
+                self.path.write_text(json.dumps(data))
+                result = EvidenceReader(self.path, ["advice"], 1).inspect("advice")
+                self.assertEqual(result["status"], "UNAVAILABLE")
+                self.assertNotIn("facts", result)
+
+    def test_reviewed_and_addressed_indirect_objection_stays_closed(self):
+        self.add_review()
+        for part in (self.data["inherited_advice"], self.data["lesson_reviews"]["lesson-a"]):
+            part["unaddressed_counterstories"].remove("reply-b")
+        self.path.write_text(json.dumps(self.data))
+        result = EvidenceReader(self.path, ["advice"], 1).inspect("advice")
+        self.assertEqual(result["status"], "REPORTED")
+        self.assertEqual([o["id"] for o in result["facts"]["open_objections"]], ["reply-a"])
 
     def test_restricted_brief_and_denial(self):
         reader = EvidenceReader(self.path, ["timing"], 1)

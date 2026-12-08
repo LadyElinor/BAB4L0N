@@ -8,7 +8,7 @@ import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 FILES = ("README.md", "NOTICE.md", "pyproject.toml", ".gitignore")
-DIRECTORIES = ("babalon", "docs", "examples", "scripts", "tests", ".github", "reports")
+DIRECTORIES = ("babalon", "docs", "examples", "scripts", "tests", ".github", "reports", "formal")
 
 
 def main():
@@ -21,7 +21,7 @@ def main():
     files = [ROOT / name for name in FILES]
     for directory in DIRECTORIES:
         files.extend(path for path in (ROOT / directory).rglob("*")
-                     if path.is_file() and "__pycache__" not in path.parts
+                     if path.is_file() and not {"__pycache__", ".lake"}.intersection(path.relative_to(ROOT).parts)
                      and path.suffix not in (".pyc", ".pyo", ".sqlite"))
     files = sorted(files)
     prefix = "babalon-0.1.0/"
