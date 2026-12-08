@@ -1,6 +1,6 @@
 # Babalon in Lean
 
-This project formalizes the Babalon rules on `main` at `da709440fa6be5989b8972464467628c5dd45175`. It uses Lean 4.19.0 and its bundled libraries. Its strongest result concerns the limits of the experiment's policy search. It also identifies a difference between two implementations of an objection reference.
+This project formalizes the Babalon rules based on `da709440fa6be5989b8972464467628c5dd45175`. It uses Lean 4.19.0 and its bundled libraries. Its strongest result concerns the limits of the experiment's policy search. It also checks the corrected v2 handoff against Commonwealth’s treatment of objections to supporting evidence.
 
 ## Can any of the 27 policies beat the default?
 
@@ -10,11 +10,11 @@ It follows that none of the 27 maps can beat the default on audited completion u
 
 ## Which objections survive a handoff?
 
-The summary reader requires every counterstory in the supplied advice to refer directly to the lesson ID. The event recount also recognizes references to records cited by the lesson. Lean proves these predicates give opposite answers whenever the cited record has a different ID from the lesson. [Evidence.lean](Babalon/Evidence.lean)
+The v1 summary reader lost the entire advice view when an objection referred to an observation or testimony cited by a lesson. In v2 a direct lesson reference is sufficient. For an indirect reference, the reader checks the selected lesson’s review in the same summary. The objection ID, reference, actor, account and open or addressed status must match. The receipt records the review’s JSON pointer, and each open indirect objection names the evidence it challenges. A missing or conflicting link yields `UNAVAILABLE`. Frozen v1 sessions retain their original interpretation. [Summary reader](../babalon/handoff.py)
 
-The original pinned demo uses a direct reference to `lesson-14`. Both readers recognize the objection. In a fresh run of the pinned upstream implementation, the neighbor adds a second objection referring to `observe-5`, which the lesson cites. The upstream workshop accepts it as `counterstory-24`. Its summary lists both open objections. Babalon’s summary reader returns `UNAVAILABLE` for the entire advice view. Babalon’s event-level advice routine retains both `counterstory-16` and `counterstory-24`. An unavailable view can therefore reflect an unsupported reference shape even when the source records the objection.
+In a fresh run of the pinned Commonwealth implementation, a neighbor objects to `observe-5` and `testify-6`, both cited by `lesson-14`. The handoff returns `COMPLETE` and preserves the original direct objection (`counterstory-16`) and both new ones (`counterstory-24` and `counterstory-25`). Its objection records match the event-level advice routine, including their order, authors, words and indirect targets. The public recount command accepts the original 24-event history. The additional events create a new history, so the comparison on that history uses the event routine directly. [Reproduction](check_commonwealth.py) · [Event recount](../babalon/recount.py)
 
-The extended journal is a new history. The public `recount` command requires the exact 24-event pinned history. The comparison on the extension is with its advice routine, while the original journal also passes its pin. The summary omits the lesson’s list of supporting evidence from the advice object. Establishing an indirect link requires the cited lesson record or an equivalent verified link. [Summary reader](../babalon/handoff.py) · [Event recount](../babalon/recount.py)
+The summary’s lesson review and advice originate in the same snapshot. Lean proves agreement with event membership **when the review faithfully reports that link**. A self-consistent but inaccurate summary can still disagree with the events. The comparison suite includes this case. [Formal statements](Babalon/Evidence.lean)
 
 ## Rules covered
 
@@ -38,13 +38,13 @@ python compare_runtime.py
 python check_mutations.py
 ```
 
-The source checker writes a file-hash and line-number index to `.lake/source-index.json`. The comparison writes the actual propositions to `.lake/RuntimeComparison.lean`. The mutation check changes one rule at a time, compiles the change, then requires the original witness to fail. It tests the exact record-budget boundary, stopping after a mismatched operation, exhausted inspection credit and opposing findings at one tick.
+The source checker writes a file-hash and line-number index to `.lake/source-index.json`. The comparison writes the actual propositions to `.lake/RuntimeComparison.lean`. The mutation check changes one rule at a time, compiles the change, then requires the original witness to fail. It tests the exact record-budget boundary, stopping after a mismatched operation, exhausted inspection credit, loss of an evidence-linked objection and opposing findings at one tick.
 
 To reproduce the additional upstream handoff example, check out the Commonwealth revision `ae5037b0dcf1e51a6f30614996ffcd0bbb01f584` in a separate clean checkout. From this directory run `python check_commonwealth.py /path/to/unfinished-commonwealth`. The ordinary comparison suite uses only Babalon's bundled fixtures. [Pinned Commonwealth source](https://github.com/LadyElinor/unfinished-commonwealth/tree/ae5037b0dcf1e51a6f30614996ffcd0bbb01f584)
 
 ## Verification record
 
-Lean checked 29 named model theorems and a generated catalogue theorem covering 30 source mappings. All 1,556 Python/Lean comparisons passed. Four deliberately changed rules failed their witnesses. The original Python suite passed all 124 tests with the optional last-credit dependency installed.
+Lean checked 32 named model theorems and a generated catalogue theorem covering 32 source mappings. All 1,591 Python/Lean comparisons passed. Five deliberately changed rules failed their witnesses. The Python suite passed all 128 tests with the optional last-credit dependency installed.
 
 | Runtime comparisons | Count |
 | --- | ---: |
@@ -52,7 +52,7 @@ Lean checked 29 named model theorems and a generated catalogue theorem covering 
 | All mappings on all published scenarios | 810 |
 | Promotion gate | 56 |
 | Durable inspection replies and remaining credits | 108 |
-| Pinned timing recount and objection references | 6 |
+| Pinned timing recount and objection references | 41 |
 | Successor verdicts and last-credit grades | 67 |
 | Remedy, personal account, posting sequences and burden | 118 |
 | Findings grouped by case and time | 259 |

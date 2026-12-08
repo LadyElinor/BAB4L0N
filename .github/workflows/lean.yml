@@ -27,3 +27,12 @@ jobs:
           python check_sources.py
           python compare_runtime.py
           python check_mutations.py
+      - name: Check out the pinned Commonwealth producer
+        uses: actions/checkout@v4
+        with:
+          repository: LadyElinor/unfinished-commonwealth
+          ref: ae5037b0dcf1e51a6f30614996ffcd0bbb01f584
+          path: .local/unfinished-commonwealth
+          persist-credentials: false
+      - name: Reproduce direct and evidence-linked objections across projects
+        run: python check_commonwealth.py ../.local/unfinished-commonwealth

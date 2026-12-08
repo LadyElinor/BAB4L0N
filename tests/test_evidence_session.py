@@ -12,7 +12,7 @@ import unittest
 
 from babalon.contracts import Invalid, digest
 from babalon.evidence_session import EvidenceSession, PROJECTION
-from babalon.handoff import handoff
+from babalon.handoff import LEGACY_PROJECTION, handoff
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -54,6 +54,33 @@ class EvidenceSessionTests(unittest.TestCase):
         self.assertIs(facts["requires_new_observation"], True)
         self.assertIs(facts["requires_review"], True)
         self.assertEqual([s["id"] for s in facts["open_objections"]], ["counterstory-16"])
+
+    def test_new_and_frozen_projection_across_restarts(self):
+        data = json.loads(self.source.read_bytes())
+        for part in (data["inherited_advice"], data["lesson_reviews"]["lesson-14"]):
+            part["counterstories"][0]["reference"] = "observe-5"
+        raw = json.dumps(data).encode()
+        self.source.write_bytes(raw)
+        for projection, expected in [(LEGACY_PROJECTION, "UNAVAILABLE"), (PROJECTION, "REPORTED")]:
+            with self.subTest(projection=projection):
+                database = self.db.with_name(projection + ".sqlite")
+                if projection == LEGACY_PROJECTION:
+                    EvidenceSession._create(database, raw, ["advice"], 1, LEGACY_PROJECTION)
+                else:
+                    EvidenceSession.create(database, self.source, ["advice"], 1)
+                first = EvidenceSession(database).inspect("first", "advice")
+                self.assertEqual((first["status"], first["projection"], first["charged"]), (expected, projection, 1))
+                if expected == "REPORTED":
+                    self.assertEqual(first["evidence"]["facts"]["open_objections"][0]["reference"], "observe-5")
+                else:
+                    self.assertNotIn("facts", first["evidence"])
+                reopened = EvidenceSession(database)
+                self.assertEqual(reopened.inspect("first", "advice"), first)
+                cached = reopened.inspect("second", "advice")
+                self.assertEqual((cached["charged"], cached["result_digest"]), (0, first["result_digest"]))
+                reopened.revoke()
+                self.assertNotIn("evidence", reopened.inspect("first", "advice"))
+                self.assertEqual(reopened.operator_receipt("first"), first)
 
     def test_source_replacement_and_removal(self):
         session = self.create(2)

@@ -10,6 +10,8 @@ SOURCE_REVISION = "ae5037b0dcf1e51a6f30614996ffcd0bbb01f584"
 SOURCE_SHA256 = "2481fcd7c0ae84784c97d9e02d49c2992549c79747347a86d833ec27090ba8c1"
 SOURCE_PATH = "examples/demo-summary.json"
 VIEWS = ("timing", "advice")
+LEGACY_PROJECTION = "babalon.commonwealth-handoff.v1"
+PROJECTION = "babalon.commonwealth-handoff.v2"
 
 
 def _timing(summary):
@@ -22,7 +24,34 @@ def _timing(summary):
     return counts
 
 
-def _advice(summary):
+def _stories_by_id(rows):
+    if type(rows) is not list or len(rows) > 64:
+        raise Invalid("expected a bounded list of counterstories")
+    stories = {}
+    for row in rows:
+        story = {key: row[key] for key in ("id", "actor", "account", "reference")}
+        for key in ("id", "actor", "reference"):
+            label(story[key])
+        prose(story["account"])
+        if story["id"] in stories:
+            raise Invalid("duplicate counterstory id")
+        stories[story["id"]] = story
+    return stories
+
+
+def _open_ids(ids, stories):
+    if type(ids) is not list or len(ids) > 64:
+        raise Invalid("expected a bounded list of open references")
+    for story_id in ids:
+        label(story_id)
+        if story_id not in stories:
+            raise Invalid("unresolved counterstory reference")
+    if len(set(ids)) != len(ids):
+        raise Invalid("duplicate open counterstory reference")
+    return ids
+
+
+def _advice(summary, projection):
     advice = summary["inherited_advice"]
     answer = {}
     for key in ("lesson", "status", "review_status"):
@@ -32,27 +61,32 @@ def _advice(summary):
         if type(advice[key]) is not bool:
             raise Invalid("expected boolean in inherited advice")
         answer[key] = advice[key]
-    stories = advice["counterstories"]
-    open_ids = advice["unaddressed_counterstories"]
-    if type(stories) is not list or type(open_ids) is not list or max(len(stories), len(open_ids)) > 64:
-        raise Invalid("expected bounded lists of counterstories and open references")
-    by_id = {}
-    for story in stories:
-        story_id = story["id"]
-        label(story_id)
-        label(story["actor"])
-        prose(story["account"])
-        if story["reference"] != advice["lesson"] or story_id in by_id:
-            raise Invalid("inconsistent counterstory reference")
-        by_id[story_id] = {"id": story_id, "actor": story["actor"], "account": story["account"]}
-    for story_id in open_ids:
-        label(story_id)
-        if story_id not in by_id:
-            raise Invalid("unresolved counterstory reference")
-    if len(set(open_ids)) != len(open_ids):
-        raise Invalid("duplicate open counterstory reference")
-    answer["open_objections"] = [by_id[story_id] for story_id in open_ids]
-    return answer
+    lesson = advice["lesson"]
+    stories = _stories_by_id(advice["counterstories"])
+    open_ids = _open_ids(advice["unaddressed_counterstories"], stories)
+    indirect = [key for key, story in stories.items() if story["reference"] != lesson]
+    review_pointer = None
+    if indirect:
+        if projection == LEGACY_PROJECTION:
+            raise Invalid("v1 requires a direct lesson reference")
+        # The upstream summary groups linked objections under the lesson it reviewed.
+        # This confirms the summary's attribution, not independent event provenance.
+        review = summary["lesson_reviews"][lesson]
+        reviewed = _stories_by_id(review["counterstories"])
+        pending = _open_ids(review["unaddressed_counterstories"], reviewed)
+        for key in indirect:
+            if reviewed.get(key) != stories[key] or (key in pending) != (key in open_ids):
+                raise Invalid("indirect objection differs from the selected lesson review")
+        review_pointer = "/lesson_reviews/" + lesson
+    objections = []
+    for key in open_ids:
+        story = stories[key]
+        objection = {field: story[field] for field in ("id", "actor", "account")}
+        if story["reference"] != lesson:
+            objection["reference"] = story["reference"]
+        objections.append(objection)
+    answer["open_objections"] = objections
+    return answer, review_pointer
 
 
 def validate_grant(allowed, max_inspections):
@@ -75,12 +109,19 @@ def load_snapshot(path):
     return raw, summary
 
 
-def project_view(summary, source_hash, view):
-    projections = {"timing": ("/measures", _timing), "advice": ("/inherited_advice", _advice)}
-    pointer, project = projections[view]
+def project_view(summary, source_hash, view, *, projection=PROJECTION):
+    if projection not in (PROJECTION, LEGACY_PROJECTION):
+        raise Invalid("unsupported handoff projection")
+    pointer = {"timing": "/measures", "advice": "/inherited_advice"}[view]
     result = {"view": view, "source_sha256": source_hash, "pointer": pointer}
     try:
-        result["facts"] = project(summary)
+        if view == "timing":
+            result["facts"] = _timing(summary)
+        else:
+            facts, review_pointer = _advice(summary, projection)
+            result["facts"] = facts
+            if review_pointer is not None:
+                result["review_pointer"] = review_pointer
     except (Invalid, KeyError, TypeError):
         result["status"] = "UNAVAILABLE"
         result["reason"] = "missing_or_invalid_evidence"
@@ -135,7 +176,7 @@ def handoff(path, allowed, max_inspections):
         else:
             results[view] = reader.inspect(view)
     complete = all(item["status"] == "REPORTED" for item in results.values())
-    return {"profile": "babalon.commonwealth-handoff.v1", "status": "COMPLETE" if complete else "PARTIAL",
+    return {"profile": PROJECTION, "status": "COMPLETE" if complete else "PARTIAL",
             "assurance": "source_summary_only", "event_replay_performed": False,
             "event_status": "UNCHECKED", "protocol_status": "UNCHECKED",
             "external_authority": "NONE", "source": reader.provenance(), "grant": brief,

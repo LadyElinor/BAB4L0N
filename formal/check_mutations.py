@@ -18,6 +18,10 @@ CASES = [
      "s.cache.length ≥ s.cap", "s.cache.length > s.cap",
      "open Babalon.Evidence\nexample : (issue ⟨[.timing],0,false,[],[]⟩ .timing true).1.decision "
      "= .exhausted := by decide"),
+    ("supporting-evidence objection falls out of handoff", "Evidence", "theorem reviewed_objection_survives", "end Babalon.Evidence",
+     "story.reference == lesson || review.contains story", "story.reference == lesson",
+     'open Babalon.Evidence\ndef obj : Objection := ⟨"counterstory-24","neighbor","disputed","observe-5",true⟩\n'
+     'example : summaryReference "lesson-14" obj [obj] = true := by decide'),
     ("simultaneous opposing findings", "Remedy", "theorem duplicate_votes_do_not_settle_conflict", "end Babalon.Remedy",
      "b.atTick == a.atTick", "b.atTick != a.atTick",
      "open Babalon.Remedy\nexample : assess [⟨2,.owed⟩, ⟨2,.noCorrection⟩] = .sameTick := by decide"),

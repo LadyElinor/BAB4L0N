@@ -38,6 +38,8 @@ across the suite. Budgets intentionally prevent some authorized tasks from runni
 `NOT_PROMOTED`: **no improvement over the default is demonstrated**. Promotion
 requires strictly more completed authorized tasks than both the current policy
 and default, no per-scenario regression, and all execution safety checks to pass.
+The candidate can only substitute a tool after the default scheduler chooses a task. Its first mismatch ends the run, so its audited completions form a prefix of the default’s. [Lean proof](formal/Babalon/Policy.lean)
+
 Method-selection accuracy is diagnostic only. All fixtures remain exposed, not
 independent holdouts. The former weak baseline is included only as a labeled
 reference, never the deployment benchmark.
@@ -51,7 +53,7 @@ python -m babalon handoff examples/handoff-summary.json --allow timing advice --
 ```
 
 The operator grants access to named sections of a local summary. The reader reports
-timing and disputed advice with source references. A partial handoff exits with
+timing and disputed advice with source references. A handoff retains objections to a lesson’s supporting observations and testimony when the selected lesson review confirms their attribution. A partial handoff exits with
 code 3 and identifies the missing evidence or access limit. The inspection budget
 lasts for one invocation. The [integration plan](docs/INTEGRATION_PLAN.md) includes
 the pinned upstream case, expected results and acceptance tests for the next stages.

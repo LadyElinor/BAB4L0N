@@ -65,10 +65,15 @@ def _advice(events):
     references = {lesson_id, *lesson["command"]["evidence"]}
     objections = [e for e in events if e["command"]["action"] == "counterstory"
                   and e["command"]["reference"] in references]
+    accounts = []
+    for event in objections:
+        command = event["command"]
+        objection = {"id": event["result"]["id"], "actor": command["actor"], "account": command["account"]}
+        if command["reference"] != lesson_id:
+            objection["reference"] = command["reference"]
+        accounts.append(objection)
     facts = {"lesson": lesson_id, "review_status": "DISPUTED" if objections else "UNCHALLENGED",
-             "requires_review": bool(objections),
-             "open_objections": [{"id": e["result"]["id"], "actor": e["command"]["actor"],
-                                  "account": e["command"]["account"]} for e in objections]}
+             "requires_review": bool(objections), "open_objections": accounts}
     return facts, [lesson["seq"], accepted[0]["seq"], *(e["seq"] for e in objections)]
 
 

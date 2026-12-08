@@ -92,15 +92,48 @@ def successorVerdict (grades : List Axis) : Verdict :=
 
 theorem stale_standing_survives_valid_construction :
     successorVerdict [.pass, .fail, .pass] = .disagreement := by decide
-/-- The summary reader requires a direct lesson reference in every supplied
-    counterstory. The event recount can also link a cited evidence record. -/
-def summaryReference (lesson reference : String) : Bool := reference == lesson
+/-- Each normalized row is from the selected lesson's review. The adapter validates
+    bounded fields, unique IDs and the open list before constructing these rows. -/
+structure Objection where
+  id : String
+  actor : String
+  account : String
+  reference : String
+  pending : Bool
+  deriving Repr, DecidableEq
+
+def legacyReference (lesson reference : String) : Bool := reference == lesson
+
+def summaryReference (lesson : String) (story : Objection) (review : List Objection) : Bool :=
+  story.reference == lesson || review.contains story
+
 def eventReference (lesson : String) (evidence : List String) (reference : String) : Bool :=
   reference == lesson || evidence.contains reference
 
+theorem reviewed_objection_survives (lesson : String) (story : Objection) (review : List Objection)
+    (listed : story ∈ review) : summaryReference lesson story review = true := by
+  simp [summaryReference, listed]
+
+theorem unresolved_indirect_objection_refused (lesson : String) (story : Objection) (review : List Objection)
+    (indirect : story.reference ≠ lesson) (missing : story ∉ review) :
+    summaryReference lesson story review = false := by simp [summaryReference, indirect, missing]
+
+/-- Agreement is conditional on faithful summary attribution for an indirect
+    reference. Repeating a report in two sections cannot prove the event happened. -/
+theorem reference_agreement (lesson : String) (story : Objection) (review : List Objection)
+    (evidence : List String)
+    (faithful : story.reference ≠ lesson → (story ∈ review ↔ story.reference ∈ evidence)) :
+    summaryReference lesson story review = eventReference lesson evidence story.reference := by
+  by_cases direct : story.reference = lesson
+  · simp [summaryReference, eventReference, direct]
+  · by_cases listed : story ∈ review
+    · simp [summaryReference, eventReference, listed, (faithful direct).mp listed]
+    · have missing : story.reference ∉ evidence := fun h => listed ((faithful direct).mpr h)
+      simp [summaryReference, eventReference, direct, listed, missing]
+
 theorem supporting_evidence_reference_gap (lesson reference : String) (evidence : List String)
     (distinct : reference ≠ lesson) (cited : reference ∈ evidence) :
-    summaryReference lesson reference = false ∧ eventReference lesson evidence reference = true := by
-  simp [summaryReference, eventReference, distinct, cited]
+    legacyReference lesson reference = false ∧ eventReference lesson evidence reference = true := by
+  simp [legacyReference, eventReference, distinct, cited]
 
 end Babalon.Evidence

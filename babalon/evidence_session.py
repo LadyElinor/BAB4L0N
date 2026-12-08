@@ -10,11 +10,10 @@ import uuid
 
 from .contracts import Invalid, canonical, digest, label
 from .peer_events import EVENT_PROJECTION, project_jobs
-from .handoff import load_snapshot, project_view, validate_grant
+from .handoff import LEGACY_PROJECTION, PROJECTION, load_snapshot, project_view, validate_grant
 
 
 PROFILE = "babalon.evidence-session.v1"
-PROJECTION = "babalon.commonwealth-handoff.v1"
 
 
 class EvidenceSession:
@@ -72,7 +71,7 @@ class EvidenceSession:
             with db:
                 db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
                 state = db.execute("SELECT * FROM session WHERE singleton=1").fetchone()
-                if not state or state["profile"] != PROFILE or state["projection"] not in (PROJECTION, EVENT_PROJECTION):
+                if not state or state["profile"] != PROFILE or state["projection"] not in (LEGACY_PROJECTION, PROJECTION, EVENT_PROJECTION):
                     raise Invalid("unsupported evidence session or projection")
                 yield db, state
 
@@ -140,8 +139,11 @@ class EvidenceSession:
         raw = db.execute("SELECT raw FROM snapshot WHERE singleton=1").fetchone()[0]
         if hashlib.sha256(raw).hexdigest() != state["source_sha256"]:
             raise Invalid("snapshot digest mismatch")
-        projection = project_jobs if state["projection"] == EVENT_PROJECTION else project_view
-        result = projection(json.loads(raw), state["source_sha256"], view)
+        snapshot = json.loads(raw)
+        if state["projection"] == EVENT_PROJECTION:
+            result = project_jobs(snapshot, state["source_sha256"], view)
+        else:
+            result = project_view(snapshot, state["source_sha256"], view, projection=state["projection"])
         db.execute("INSERT INTO inspections VALUES (?,?)", (view, canonical(result)))
         return {"status": result["status"], "result_digest": digest(result), "charged": 1}
 

@@ -222,16 +222,38 @@ def evidence(check, lines, directory):
     summary = load(fixture)
     lesson = next(e for e in events if e["command"]["action"] == "lesson")
     lesson_id, citations = lesson["result"]["id"], lesson["command"]["evidence"]
-    for ref in [lesson_id, *citations, "unrelated"]:
+    q = json.dumps
+    def objection_row(obj, pending):
+        return struct(*(q(obj[k]) for k in ("id", "actor", "account", "reference")), b(pending))
+
+    # Vary the event link and the selected summary review independently. A
+    # self-consistent supplied summary can disagree with the recorded event.
+    for ref, evidence_shape in product([lesson_id, *citations, "unrelated"], (
+            "match", "absent", "wrong-lesson", "different-id", "different-actor", "different-account",
+            "different-reference", "addressed")):
         variant, summary_variant = deepcopy(events), deepcopy(summary)
         next(e for e in variant if e["command"]["action"] == "counterstory")["command"]["reference"] = ref
-        summary_variant["inherited_advice"]["counterstories"][0]["reference"] = ref
+        story = summary_variant["inherited_advice"]["counterstories"][0]
+        story["reference"] = ref
+        review = summary_variant["lesson_reviews"][lesson_id]
+        if evidence_shape == "absent":
+            del summary_variant["lesson_reviews"]
+        elif evidence_shape == "wrong-lesson":
+            summary_variant["lesson_reviews"] = {"other-lesson": review}
+        else:
+            reviewed = dict(story)
+            if evidence_shape.startswith("different-"):
+                reviewed[evidence_shape.removeprefix("different-")] = "other"
+            review["counterstories"] = [reviewed]
+            review["unaddressed_counterstories"] = [] if evidence_shape == "addressed" else [reviewed["id"]]
         view = handoff.project_view(summary_variant, "synthetic", "advice")
+        legacy = handoff.project_view(summary_variant, "synthetic", "advice", projection=handoff.LEGACY_PROJECTION)
         facts, _ = recount._advice(variant)
-        q = json.dumps
-        check("objection reference", f"(Evidence.summaryReference {q(lesson_id)} {q(ref)}, "
-              f"Evidence.eventReference {q(lesson_id)} {q(citations)} {q(ref)}) = "
-              f"({b(view['status'] == 'REPORTED')}, {b(bool(facts['open_objections']))})")
+        selected = summary_variant.get("lesson_reviews", {}).get(lesson_id, {})
+        rows = [objection_row(r, r["id"] in selected["unaddressed_counterstories"]) for r in selected.get("counterstories", [])]
+        check("objection reference", f"(Evidence.summaryReference {q(lesson_id)} {objection_row(story, True)} {seq(rows)}, "
+              f"Evidence.eventReference {q(lesson_id)} {q(citations)} {q(ref)}, Evidence.legacyReference {q(lesson_id)} {q(ref)}) "
+              f"= ({b(view['status'] == 'REPORTED')}, {b(bool(facts['open_objections']))}, {b(legacy['status'] == 'REPORTED')})")
     stale = ROOT / "examples/successor-review"
     for candidate in (load(stale / "stale-answer.json"), {}, successor.review(stale)["reference_answer"]):
         r = successor.review(stale, candidate)
