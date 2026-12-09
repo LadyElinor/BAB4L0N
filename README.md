@@ -139,6 +139,8 @@ use above does not. There are no runtime third-party dependencies.
 - `docs/DESIGN.md`: architecture and extension boundaries.
 - `docs/CLAIMS_AND_LIMITS.md`: exactly what has and has not been established.
 - `docs/REPOSITORY_LESSONS.md`: conceptual links to existing work.
+- `docs/DECISION_AUTHORITY_REVIEW.md`: proposed human review procedure for
+  disputed duties, risk claims and permission changes; includes a separate worksheet.
 - `docs/VALIDATION.md` and `reports/`: validation evidence and audit fixes.
 
 ## Trust boundary
@@ -217,3 +219,11 @@ outcome unknown. Per-case [uncertainty assessments](docs/REMEDY_REVIEW.md#uncert
 retain conflicting accounts and identify missing findings. Add `--questions records` to see which questions the responsible
 offices can address using existing evidence. The [remedy study and completion criteria](docs/REMEDY_REVIEW.md)
 include runnable examples and the remaining independent and human review gates.
+
+When the dispute concerns who may decide, the rule itself, or a claimed danger,
+use the [decision authority review](docs/DECISION_AUTHORITY_REVIEW.md) and
+[manual worksheet](examples/decision-review-template.md). They separate evidence
+assessment, authorization and rights review, name the final reviewer, and retain
+unmet duties after a justified decision. These are proposed human review tools;
+the CLI does not consume them or acquire new permissions. The local runtime and
+exposed fixtures establish neither institutional legitimacy nor actual benefit.

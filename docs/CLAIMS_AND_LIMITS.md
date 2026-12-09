@@ -26,6 +26,12 @@
   coherent rewrite. Local digest consistency is not authentication.
 - General crash/power-loss recovery. Tests cover injected transactional exceptions
   and clean process restart, not every OS/filesystem failure.
+- Legitimate public decision-making, a working appeals institution, fair allocation
+  under scarcity, or effective prevention of catastrophic harm. The
+  [decision authority review](DECISION_AUTHORITY_REVIEW.md) and its manual worksheet
+  are proposed practices, not implemented adjudication or permission machinery.
+  They require separately authorized people, resources and evaluation with those
+  affected. Completing the worksheet is no evidence that those conditions hold.
 
 ## Interpretation of the improvement numbers
 

@@ -149,3 +149,21 @@ and the archived v2 question interface. These synthetic combinations check
 classification and handoff behavior. They do not estimate how often a source
 is right. All 124 tests and fresh-process demos passed on Python 3.12.14 with
 the optional last-credit dependency installed.
+
+## 2026-12-09 — Manual decision authority review
+
+Starting from main `da709440fa6be5989b8972464467628c5dd45175`, added a proposed
+human decision procedure and separate worksheet, linked them to remedy review,
+and stated their limits. Runtime code, closed JSON profiles and exposed fixtures
+are unchanged. The worksheet grants no permissions and has no CLI consumer.
+
+`git diff --check` passed. All 21 relative document links checked in the five
+edited/new review documents resolved, including their heading fragments.
+`python3 scripts/verify.py` passed on CPython 3.12.16: 124 tests were run,
+with two optional last-credit-extra tests skipped, followed by the fresh-process
+demo, verify, restart and improvement checks. No new runtime tests were added
+for this documentation change. SHA256SUMS was refreshed for the current files.
+
+These checks establish repository consistency and unchanged local behavior.
+They do not validate the proposed procedure, reviewer independence, legitimate
+authority, effective catastrophe prevention or benefit to affected people.
