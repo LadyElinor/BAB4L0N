@@ -173,6 +173,22 @@ calibrated forecast. [IPCC guidance on evidence, agreement and likelihood](https
 
 ## Evidence and scope
 
+For a dispute about the governing rule, use the separate
+[decision authority review](DECISION_AUTHORITY_REVIEW.md). It asks who assesses
+the evidence, who can choose or change the duty, and who can provide rights
+review or interim help before the consequence becomes irreversible. The
+[manual worksheet](../examples/decision-review-template.md) records those roles
+and the finite route to a binding decision. It is not an input to `remedy-review`;
+the closed JSON profiles and their existing meanings remain unchanged.
+
+A justified allocation can leave a serious loss and an outstanding obligation.
+Closing one allocation round or appeal therefore needs a separate account of
+unmet needs, available help, the owner of each continuing duty, and its next
+review. Unmet need alone does not establish a legal violation. Nor does a
+defensible allocation establish that the affected person's need disappeared.
+Unknown delivery or personal outcomes remain unknown, and an institution must
+not make continued assistance conditional on testimony, contact or forgiveness.
+
 The trusted, read-only operator supplies local bounded JSON snapshots. The command
 cannot contact anyone, make a transfer, approve a case or change a policy. It
 accepts a projection of the upstream `owed-assistance-1` format. It reads the
@@ -209,10 +225,10 @@ The receiving register and voluntary accounts are fictional Babalon fixtures.
 | Gate | Owner and evidence needed to pass |
 | --- | --- |
 | Local invariants (implemented) | Run the CLI and paired regressions. Vary participation while fixing the award. Test partial, returned, duplicate and misdirected credit, burden shifted to the person, missing reviewer and a voluntary challenge after credit. The report must identify who still owes what. |
-| Continuity of responsibility | Build a restartable case history with a named institutional owner, due date and escalation owner for each open duty. Exercise handoff, returned credit, inaccessible remedy, missed follow-up and staff departure. A successor must recover the duty and its original objection. Require evidence for correction of other affected files before closing their inquiry. |
+| Continuity of responsibility | Build a restartable case history with a named institutional owner, due date and escalation owner for each open duty. Exercise handoff, returned credit, inaccessible remedy, missed follow-up and staff departure. A successor must recover the duty and its original objection. Keep the disposition of an allocation or appeal separate from remaining needs and duties. Require evidence for correction of other affected files before closing their inquiry. |
 | Independent evaluation | An independent case custodian and separate grader freeze unseen cases and expected outcomes before the evaluated revision sees them. Count false closures, newly imposed participation conditions, lost objections and orphaned duties per case. Any one of those failures blocks advancement. Publish disagreements and the version tested. |
 | Review by affected people | Invite people with relevant experience to shape the scenarios and judge whether the choices are understandable, the route to correction is usable and the institution carries the work. Offer voluntary, compensated participation unrelated to benefit eligibility. Let people decline contact and withdraw from the review. Treat unresolved criticism as a finding. |
-| Decision on any real use | A separately authorized institution identifies the mandate, funding, responsible humans, evidence of delivery and route for appeal or correction. A local pass supplies no authority to contact people or move resources. |
+| Decision on any real use | A separately authorized institution identifies the mandate, funding, evidence assessor, decision maker, independent reviewer, timely interim help and final appeal route. Name who can revise the rule and review the protector. Record scoped permissions, suspension conditions and responsibility for service continuity before any adapter is proposed. A local pass or completed worksheet supplies no authority to contact people or move resources. |
 
 A research release can finish the technical and evaluation gates while stating
 exactly whose judgment it includes. Actual benefit requires evidence about
