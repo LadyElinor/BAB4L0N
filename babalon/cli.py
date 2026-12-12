@@ -47,6 +47,7 @@ def main(argv=None):
     successor.add_argument("--candidate", help="JSON answer to grade on three independent fields")
     remedy = sub.add_parser("remedy-review", help="review an owed award and the institution's continuing duty")
     remedy.add_argument("case", help="local Commonwealth owed-assistance-1 packet")
+    remedy.add_argument("--explain", action="store_true", help="trace dated claims with GeometricReasoner")
     remedy.add_argument("--register", help="separate receiving-side snapshot")
     remedy.add_argument("--account", help="optional local record of what the person chose to share")
     remedy.add_argument("--questions", choices=("records", "invited"),
@@ -106,6 +107,14 @@ def main(argv=None):
                     result[section]["source_error"] = problem
                 if problem == "malformed":
                     result["status"] = "DISAGREEMENT"
+            if args.explain:
+                from .remedy_evidence import explain
+                try:
+                    result["evidence"] = explain(result)
+                except ModuleNotFoundError as exc:
+                    if exc.name != "geometric_reasoner":
+                        raise
+                    raise Invalid("Install GeometricReasoner 0.2.0 for --explain") from exc
             if args.questions:
                 from .remedy_questions import question_guide
                 result["question_guide"] = question_guide(result, args.questions)

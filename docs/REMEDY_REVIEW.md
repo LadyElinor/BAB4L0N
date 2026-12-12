@@ -234,3 +234,18 @@ A research release can finish the technical and evaluation gates while stating
 exactly whose judgment it includes. Actual benefit requires evidence about
 consequences. People retain the option to say what the record missed or to leave
 without doing further work.
+
+## Trace the evidence for each finding
+
+```sh
+python -m pip install git+https://github.com/LadyElinor/GeometricReasoner.git@724f22af827172af1216e62983fca741ba550598
+python -m babalon remedy-review tests/fixtures/commonwealth/owed-assistance.json --register tests/fixtures/commonwealth/receiving-register.json --as-of 6 --explain
+```
+
+The example returns the usual PARTIAL status (exit 3). Inspect
+`evidence.credit.finding` for exact recorded credit and
+`evidence.assessments` for each file and review tick. Only in-scope reports
+enter the inference. Opposite findings at one tick make the inference from
+correction owed to correction candidate Conditional. A negative report alone
+leaves the positive inference Unknown. The review preserves all dated reports,
+open work and personal outcomes. The optional explanation grants no authority.
